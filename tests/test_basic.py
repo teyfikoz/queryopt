@@ -2,7 +2,7 @@ import queryopt
 
 
 def test_version():
-    assert queryopt.__version__ == "1.0.0"
+    assert queryopt.__version__ == "1.0.2"
 
 
 def test_import():

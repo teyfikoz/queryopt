@@ -8,6 +8,17 @@ def _count_joins(sql: str) -> int:
     return len(re.findall(r"\bJOIN\b", sql, re.I))
 
 
+_SQL_KEYWORDS = frozenset({
+    "SELECT", "FROM", "WHERE", "JOIN", "INNER", "LEFT", "RIGHT", "OUTER", "FULL",
+    "CROSS", "ON", "AND", "OR", "NOT", "IN", "IS", "NULL", "AS", "DISTINCT",
+    "GROUP", "BY", "ORDER", "HAVING", "LIMIT", "OFFSET", "UNION", "EXCEPT",
+    "INTERSECT", "INSERT", "UPDATE", "DELETE", "SET", "VALUES", "INTO",
+    "CREATE", "DROP", "ALTER", "INDEX", "TABLE", "VIEW", "WITH", "CASE",
+    "WHEN", "THEN", "ELSE", "END", "EXISTS", "ALL", "ANY", "BETWEEN", "LIKE",
+    "ASC", "DESC", "TOP", "FETCH", "NEXT", "ROWS", "ONLY",
+})
+
+
 def _count_tables(sql: str) -> int:
     from_matches = re.findall(r"\bFROM\b\s+([\w.,\s]+?)(?:\bWHERE\b|\bJOIN\b|\bGROUP\b|\bORDER\b|$)", sql, re.I)
     join_matches = re.findall(r"\bJOIN\b\s+(\w+)", sql, re.I)
@@ -15,9 +26,11 @@ def _count_tables(sql: str) -> int:
     for m in from_matches:
         for t in re.split(r"[,\s]+", m.strip()):
             t = t.strip().rstrip(",")
-            if t and re.match(r"^\w+$", t):
+            if t and re.match(r"^\w+$", t) and t.upper() not in _SQL_KEYWORDS:
                 tables.add(t)
-    tables.update(join_matches)
+    for t in join_matches:
+        if t.upper() not in _SQL_KEYWORDS:
+            tables.add(t)
     return max(1, len(tables))
 
 
@@ -100,7 +113,7 @@ def rule_analyze(sql: str) -> QueryAnalysis:
         score += 0.1
 
     n_plus_one = f["join_count"] == 0 and f["table_count"] == 1 and "WHERE" in sql.upper() and f["query_length"] < 200
-    missing_index = f["has_no_index_hint"] or (f["where_complexity"] >= 3 and f["join_count"] >= 2)
+    missing_index = bool(f["has_no_index_hint"] or (f["where_complexity"] >= 3 and f["join_count"] >= 2))
 
     if n_plus_one:
         tips.append(OptimizationTip("n+1", "Possible N+1 pattern — consider bulk fetch or JOIN", "critical"))

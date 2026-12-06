@@ -20,10 +20,20 @@ class IndexAdvisor:
     def suggest(self, sql: str) -> list:
         import re
         suggestions = []
-        where_cols = re.findall(r"WHERE\s+(\w+)\s*=", sql, re.I)
-        join_cols = re.findall(r"ON\s+\w+\.(\w+)\s*=", sql, re.I)
-        for col in where_cols:
-            suggestions.append(f"CREATE INDEX idx_{col} ON <table>({col})")
+        # Extract full WHERE clause to handle AND/OR chains
+        where_match = re.search(
+            r"\bWHERE\b(.+?)(?:\bGROUP\s+BY\b|\bORDER\s+BY\b|\bLIMIT\b|\bHAVING\b|$)",
+            sql, re.I | re.S
+        )
+        if where_match:
+            where_clause = where_match.group(1)
+            # Remove string literals before extracting column names
+            where_clause = re.sub(r"'[^']*'|\"[^\"]*\"", "", where_clause)
+            where_cols = re.findall(r"\b(\w+)\s*(?:=|>|<|>=|<=|LIKE|IN|IS)\s*", where_clause, re.I)
+            for col in where_cols:
+                if col.upper() not in ("AND", "OR", "NOT", "NULL", "IS"):
+                    suggestions.append(f"CREATE INDEX idx_{col} ON <table>({col})")
+        join_cols = re.findall(r"\bON\s+\w+\.(\w+)\s*=", sql, re.I)
         for col in join_cols:
             suggestions.append(f"CREATE INDEX idx_{col}_join ON <table>({col})")
         return list(dict.fromkeys(suggestions))

@@ -27,6 +27,8 @@ class IndexAdvisor:
         )
         if where_match:
             where_clause = where_match.group(1)
+            # Remove string literals before extracting column names
+            where_clause = re.sub(r"'[^']*'|\"[^\"]*\"", "", where_clause)
             where_cols = re.findall(r"\b(\w+)\s*(?:=|>|<|>=|<=|LIKE|IN|IS)\s*", where_clause, re.I)
             for col in where_cols:
                 if col.upper() not in ("AND", "OR", "NOT", "NULL", "IS"):
