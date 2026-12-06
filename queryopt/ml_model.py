@@ -17,6 +17,7 @@ class SlowQueryModelLoader:
     _instance: Optional["SlowQueryModelLoader"] = None
     _session = None
     _metadata: dict = {}
+    _load_failed: bool = False
 
     def __new__(cls):
         if cls._instance is None:
@@ -24,7 +25,7 @@ class SlowQueryModelLoader:
         return cls._instance
 
     def _ensure_loaded(self):
-        if self._session is not None:
+        if self._session is not None or self._load_failed:
             return
         try:
             from huggingface_hub import hf_hub_download
@@ -38,6 +39,7 @@ class SlowQueryModelLoader:
             self._metadata = json.loads(Path(meta_path).read_text())
         except Exception:
             self._session = None
+            self._load_failed = True
 
     def predict(self, features: dict) -> dict:
         self._ensure_loaded()
