@@ -1,0 +1,14 @@
+README.md
+pyproject.toml
+queryopt/__init__.py
+queryopt/analyzer.py
+queryopt/mcp_server.py
+queryopt/ml_model.py
+queryopt/schemas.py
+queryopt/version.py
+queryopt.egg-info/PKG-INFO
+queryopt.egg-info/SOURCES.txt
+queryopt.egg-info/dependency_links.txt
+queryopt.egg-info/requires.txt
+queryopt.egg-info/top_level.txt
+tests/test_basic.py
