@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "queryopt"
-version = "1.0.2"
+version = "1.0.3"
 description = "SQL slow query risk estimator and index advisor — ONNX model, MCP server, zero config"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,7 +28,7 @@ dependencies = [
 
 [project.optional-dependencies]
 ml = ["skl2onnx>=1.16"]
-mcp = ["mcp>=1.0"]
+mcp = ["mcp>=1.0,<2.0"]
 all = ["queryopt[ml,mcp]"]
 
 [project.urls]
